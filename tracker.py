@@ -22,7 +22,18 @@ if command == "add":
 elif command=="delete":
     print("deleting...")
 elif command== "list":  
-    print(sys.argv)
+    #load the tasks from json
+    #do a loop that reachs all of the tasks 
+    #print them
+ try:
+    with open("tasks.json","r") as f:
+        tasks=json.load(f)
+  
+        for i in tasks:
+         print(i["title"])
+ except FileNotFoundError:
+     tasks=[]
+       
 else:
      print("unknown command")
 
