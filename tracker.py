@@ -39,15 +39,21 @@ elif command == "mark-done":
           with open("tasks.json","r") as f: #load the tasks
 
             tasks=json.load(f)
-            
-            position=int(sys.argv[2]) - 1 #turn the user number into posttion
-            tasks[position]["done"]= True #change the task 
 
+            position=int(sys.argv[2]) - 1 #turn the user number into posttion
+            if position < 0 or position >= len(tasks):
+                 sys.exit(f"there is no task at {sys.argv[2]}")
+          
+            tasks[position]["done"]= True #change the task 
+           
           with open("tasks.json","w") as f: #save the whole list
                     
             json.dump(tasks,f)
+            
         except FileNotFoundError:#if there is no file show this message and exit
+    
             sys.exit("there is no tasks in the list")
+
 
 else:
      print("unknown command")
