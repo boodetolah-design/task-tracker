@@ -29,11 +29,26 @@ elif command== "list":
     with open("tasks.json","r") as f:
         tasks=json.load(f)
   
-        for i in tasks:
-         print(i["title"])
+        for i ,task in enumerate(tasks, start=1):
+            print(i, task["title"])
  except FileNotFoundError:
      tasks=[]
-       
+
+elif command == "mark-done":
+        try:
+          with open("tasks.json","r") as f: #load the tasks
+
+            tasks=json.load(f)
+            
+            position=int(sys.argv[2]) - 1 #turn the user number into posttion
+            tasks[position]["done"]= True #change the task 
+
+          with open("tasks.json","w") as f: #save the whole list
+                    
+            json.dump(tasks,f)
+        except FileNotFoundError:#if there is no file show this message and exit
+            sys.exit("there is no tasks in the list")
+
 else:
      print("unknown command")
 
