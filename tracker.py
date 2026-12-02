@@ -11,7 +11,6 @@ if command == "add":
                 tasks=json.load(f)
         except FileNotFoundError:
             tasks=[]
-        
             
         tasks.append({"title":sys.argv[2],"done":False })
         with open("tasks.json","w") as f:
@@ -39,9 +38,15 @@ elif command == "mark-done":
           with open("tasks.json","r") as f: #load the tasks
 
             tasks=json.load(f)
+            if len(sys.argv) == 2:
+                sys.exit("enter the task number")#if the user only madrk-done exit and display this message
+            try:
+            
+             position=int(sys.argv[2]) - 1 #turn the user number into position
+            except ValueError:
+             sys.exit("only integer number")   
 
-            position=int(sys.argv[2]) - 1 #turn the user number into posttion
-            if position < 0 or position >= len(tasks):
+            if position < 0 or position >= len(tasks): #if the  position less then 0 or bigger or equal to tasks index exit the porgram
                  sys.exit(f"there is no task at {sys.argv[2]}")
           
             tasks[position]["done"]= True #change the task 
