@@ -20,6 +20,11 @@ if command == "add":
         sys.exit(" please enter your task")
 elif command=="delete":
     print("deleting...")
+
+
+
+
+
 elif command== "list":  
     #load the tasks from json
     #do a loop that reachs all of the tasks 
@@ -29,7 +34,12 @@ elif command== "list":
         tasks=json.load(f)
   
         for i ,task in enumerate(tasks, start=1):
-            print(i, task["title"])
+            mark=""
+            if task["done"] :  #if tasks is done mark x beside it
+                mark="x"
+            print(i,task["title"], mark)
+                
+                
  except FileNotFoundError:
      tasks=[]
 
@@ -39,14 +49,14 @@ elif command == "mark-done":
 
             tasks=json.load(f)
             if len(sys.argv) == 2:
-                sys.exit("enter the task number")#if the user only madrk-done exit and display this message
+                sys.exit("enter the task number")#if the user only mark-done exit and display this message
             try:
             
              position=int(sys.argv[2]) - 1 #turn the user number into position
             except ValueError:
              sys.exit("only integer number")   
 
-            if position < 0 or position >= len(tasks): #if the  position less then 0 or bigger or equal to tasks index exit the porgram
+            if position < 0 or position >= len(tasks): #if the  position less then 0 or bigger or equal to tasks index exit the cdod
                  sys.exit(f"there is no task at {sys.argv[2]}")
           
             tasks[position]["done"]= True #change the task 
