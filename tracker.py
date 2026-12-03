@@ -19,7 +19,28 @@ if command == "add":
     else:
         sys.exit(" please enter your task")
 elif command=="delete":
-    print("deleting...")
+    
+
+    with open("tasks.json","r") as f:
+        tasks=json.load(f)
+    try:
+        if len(sys.argv) == 2:
+            sys.exit("enter the number of the task you want to delete")
+        position=int(sys.argv[2])-1
+        if position < 0 or position >= len(tasks): 
+            sys.exit(f"there is no task to delete {sys.argv[2]}")
+        tasks.pop(position)
+        
+    except ValueError:
+        sys.exit("ERROR : enter only the task number")
+      
+   
+
+    with open("tasks.json","w") as f:
+        json.dump(tasks,f)
+
+
+    
 
 
 
