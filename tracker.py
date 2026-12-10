@@ -1,10 +1,20 @@
 import json  # to read and write the tasks.json file
 import sys   # to read the command-line words (sys.argv) and to exit with a message
-
+import datetime
 # sys.argv is the list of words typed in the terminal:
 #   sys.argv[0] = "tracker.py"
 #   sys.argv[1] = the command (add, list, delete, ...)
 #   sys.argv[2] = the task title or the task number
+# note = { id, description, status, createdAt, updatedAt }
+
+# note fields:
+#   id          = number
+#   description = "what to do"
+#   status      = (one of: todo , in-progress , done)
+#   createdAt   = datetime.isoformat(date time that this was created)
+#   updatedAt   = datetime.isoformat(date time that this was updated)
+#ids never change  ; new id = biggest id + 1 the  empty list start with 1 
+
 
 # If the user typed no command at all, stop here.
 if len(sys.argv) == 1:
@@ -17,22 +27,32 @@ command = sys.argv[1]
 # ADD: add a new task to the list
 # ---------------------------------------------------------------------
 if command == "add":
-    if len(sys.argv) == 3:
-        print("adding:", sys.argv[2])
-
-        # load the old tasks; if the file doesn't exist yet, start with an empty list
+    if len(sys.argv) == 3:                                 
+# 1. find the new id (your y.py code)
+# 2. make the note with all five fields
+# 3. add it to the list
+# 4. save the whole list
+# 5. print a message after the save
         try:
             with open("tasks.json", "r") as f:
                 tasks = json.load(f)
         except FileNotFoundError:
             tasks = []
-
-        # every new task starts as not done
-        tasks.append({"title": sys.argv[2], "done": False})
+        if len(tasks)==0:
+            new_id=1
+        else:
+            ids=[]
+            for task in tasks:
+                ids.append(task["id"])
+            new_id=max(ids)+1
+           
+        now=datetime.datetime.now().isoformat()
+        tasks.append({"id":new_id , "description":sys.argv[2], "status": "todo" , "createdAt": now, "updatedAt":now })
 
         # save the whole list back to the file
         with open("tasks.json", "w") as f:
             json.dump(tasks, f)
+        print(f"Task added successfully (ID:{new_id})")
     else:
         # the user typed "add" without a task title
         sys.exit(" please enter your task")
