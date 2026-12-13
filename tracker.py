@@ -100,9 +100,9 @@ elif command == "list":
 
             for i, task in enumerate(tasks, start=1):  # start=1 so numbering begins at 1
                 mark = ""
-                if task["done"]:  # if the task is done, put an x beside it
+                if task[""]:  # if the task is done, put an x beside it
                     mark = "x"
-                print(i, task["title"], mark)
+                print(i, task["id"], mark)
     except FileNotFoundError:
         # no file yet = no tasks, so print nothing
         tasks = []
