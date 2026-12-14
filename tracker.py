@@ -17,6 +17,7 @@ import datetime
 
 
 # If the user typed no command at all, stop here.
+now=datetime.datetime.now().isoformat()
 if len(sys.argv) == 1:
     sys.exit("pls enter your command")
 
@@ -98,11 +99,12 @@ elif command == "list":
         with open("tasks.json", "r") as f:
             tasks = json.load(f)
 
-            for i, task in enumerate(tasks, start=1):  # start=1 so numbering begins at 1
-                mark = ""
-                if task[""]:  # if the task is done, put an x beside it
-                    mark = "x"
-                print(i, task["id"], mark)
+            for  task in tasks : # start=1 so numbering begins at 1
+                mark = "done" 
+                x = ""
+                if task["status"] == mark : # if the task is done, put an x beside 
+                    x= "x"
+                print(task["id"], task["description"], x)
     except FileNotFoundError:
         # no file yet = no tasks, so print nothing
         tasks = []
@@ -120,15 +122,22 @@ elif command == "mark-done":
                 sys.exit("enter the task number")  # the user typed "mark-done" without a number
 
             try:
-                position = int(sys.argv[2]) - 1  # turn the user's number into a list position
+                 want_id=int(sys.argv[2])
             except ValueError:
                 sys.exit("only integer number")  # the user typed something that is not a number
+             
+            found=False
+            for task in tasks:
+                if want_id == task["id"]:
+                        print(f"ID {task["id"]} have been marked Done")
+                        task["status"] = "done"
+                        task["updatedat"]=now
+                        found=True
+                    
+            if not found:
+                print("task not found")
 
-            # the number is too small or bigger than the list
-            if position < 0 or position >= len(tasks):
-                sys.exit(f"there is no task at {sys.argv[2]}")
-
-            tasks[position]["done"] = True  # mark the task as done
+                
 
         with open("tasks.json", "w") as f:  # save the whole list
             json.dump(tasks, f)
