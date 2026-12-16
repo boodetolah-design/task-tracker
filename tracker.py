@@ -47,7 +47,6 @@ if command == "add":
                 ids.append(task["id"])
             new_id=max(ids)+1
            
-        now=datetime.datetime.now().isoformat()
         tasks.append({"id":new_id , "description":sys.argv[2], "status": "todo" , "createdAt": now, "updatedAt":now })
 
         # save the whole list back to the file
@@ -71,17 +70,22 @@ elif command == "delete":
         sys.exit("there is no tasks in the list")
 
     try:
+        
         # the user typed "delete" without a number
+        found=False
         if len(sys.argv) == 2:
-            sys.exit("enter the number of the task you want to delete")
+            sys.exit("enter the id of the task you want to delete")
+        delete_id=int(sys.argv[2])
+        for task in tasks:
+            if delete_id == task["id"]:
+                tasks.remove(task)
+                found=True
+                break
+        
+        if not found:
+             sys.exit(f"there is no task to delete {sys.argv[2]}")
 
-        position = int(sys.argv[2]) - 1  # turn the user's number into a list position
 
-        # the number is too small or bigger than the list
-        if position < 0 or position >= len(tasks):
-            sys.exit(f"there is no task to delete {sys.argv[2]}")
-
-        tasks.pop(position)  # remove the task from the list
     except ValueError:
         # int() failed, so the user typed something that is not a number
         sys.exit("ERROR : enter only the task number")
@@ -89,6 +93,7 @@ elif command == "delete":
     # save the list without the deleted task
     with open("tasks.json", "w") as f:
         json.dump(tasks, f)
+        print("the task has been deleted.")
 
 
 # ---------------------------------------------------------------------
@@ -129,13 +134,13 @@ elif command == "mark-done":
             found=False
             for task in tasks:
                 if want_id == task["id"]:
-                        print(f"ID {task["id"]} have been marked Done")
+                        print(f"ID {task["id"]} has been marked Done")
                         task["status"] = "done"
-                        task["updatedat"]=now
+                        task["updatedAt"]=now
                         found=True
                     
             if not found:
-                print("task not found")
+                sys.exit("task not found")
 
                 
 
@@ -145,9 +150,43 @@ elif command == "mark-done":
     except FileNotFoundError:  # if there is no file, show this message and exit
         sys.exit("there is no tasks in the list")
 
+elif command == "mark-in-progress":
+    try:
+        with open("tasks.json", "r") as f:  # load the tasks
+            tasks = json.load(f)
+
+            if len(sys.argv) == 2:
+                sys.exit("enter the task number")  # the user typed "mark-done" without a number
+
+            try:
+                 want_id=int(sys.argv[2])
+            except ValueError:
+                sys.exit("only integer number")  # the user typed something that is not a number
+             
+            found=False
+            for task in tasks:
+                if want_id == task["id"]:
+                        print(f"ID {task["id"]} has been marked in progress")
+                        task["status"] = "in-progress"
+                        task["updatedAt"]=now
+                        found=True
+                        print("the task has been marked in progress.")
+                    
+            if not found:
+                sys.exit("task not found")
+
+                
+
+        with open("tasks.json", "w") as f:  # save the whole list
+            json.dump(tasks, f)
+
+    except FileNotFoundError:  # if there is no file, show this message and exit
+        sys.exit("there is no tasks in the list")
 
 elif command == "update":
     # load the tasks; stop if there is no file
+    found=False
+    
     try:
         with open("tasks.json", "r") as f:
             tasks = json.load(f)
@@ -155,16 +194,20 @@ elif command == "update":
         sys.exit("file not found")
 
     try:
+        
 
         if len(sys.argv) == 2:
             sys.exit("enter the task number")
+        want_id=int(sys.argv[2])
+        for task in tasks:
+            if want_id == task["id"]:
+                task["description"]=input("enter you new task name: ")
+                task["updatedAt"] = now
+                found=True
 
-        position = int(sys.argv[2]) - 1  # turn the user's number into a list position
-        if position < 0 or position >= len(tasks):
-
+        if not found:
             sys.exit(f"there is no task at {sys.argv[2]}")
-        
-        tasks[position]["title"] = input("enter the new task name: ")  # ask for the new name
+
     except ValueError:
 
         sys.exit("ERROR : enter only the task number")
