@@ -1,65 +1,69 @@
+# Task tracker: a small command-line app that keeps tasks in tasks.json
+#
+# Commands:
+#   python tracker.py add "buy milk"
+#   python tracker.py update 1
+#   python tracker.py delete 1
+#   python tracker.py mark-in-progress 1
+#   python tracker.py mark-done 1
+#   python tracker.py list
+#   python tracker.py list done        (or: todo, in-progress)
 import json  # to read and write the tasks.json file
-import sys   # to read the command-line words (sys.argv) and to exit with a message
-import datetime
-# sys.argv is the list of words typed in the terminal:
-#   sys.argv[0] = "tracker.py"
-#   sys.argv[1] = the command (add, list, delete, ...)
-#   sys.argv[2] = the task title or the task number
-# note = { id, description, status, createdAt, updatedAt }
+import sys  # to read the typed words (sys.argv) and to exit with a message
+import datetime  # to get the current time
 
-# note fields:
-#   id          = number
-#   description = "what to do"
-#   status      = (one of: todo , in-progress , done)
-#   createdAt   = datetime.isoformat(date time that this was created)
-#   updatedAt   = datetime.isoformat(date time that this was updated)
-#ids never change  ; new id = biggest id + 1 the  empty list start with 1 
+# the time right now, as text, because JSON cannot save a raw time
+now = datetime.datetime.now().isoformat()
 
-
-# If the user typed no command at all, stop here.
-now=datetime.datetime.now().isoformat()
+# stop if the user typed no command
 if len(sys.argv) == 1:
     sys.exit("pls enter your command")
 
+# sys.argv[0] = "tracker.py", sys.argv[1] = the command, sys.argv[2] = what comes after it
 command = sys.argv[1]
 
 
 # ---------------------------------------------------------------------
-# ADD: add a new task to the list
+# ADD: add a new task
 # ---------------------------------------------------------------------
 if command == "add":
-    if len(sys.argv) == 3:                                 
-# 1. find the new id (your y.py code)
-# 2. make the note with all five fields
-# 3. add it to the list
-# 4. save the whole list
-# 5. print a message after the save
+    if len(sys.argv) == 3:
+        # load the tasks; if there is no file yet, start with an empty list
         try:
             with open("tasks.json", "r") as f:
                 tasks = json.load(f)
         except FileNotFoundError:
             tasks = []
-        if len(tasks)==0:
-            new_id=1
+
+        # find the new id: 1 for the first task, otherwise the biggest id + 1
+        if len(tasks) == 0:
+            new_id = 1
         else:
-            ids=[]
+            ids = []
             for task in tasks:
                 ids.append(task["id"])
-            new_id=max(ids)+1
-           
-        tasks.append({"id":new_id , "description":sys.argv[2], "status": "todo" , "createdAt": now, "updatedAt":now })
+            new_id = max(ids) + 1
 
-        # save the whole list back to the file
+        # every new task starts as "todo"
+        tasks.append({
+            "id": new_id,
+            "description": sys.argv[2],
+            "status": "todo",
+            "createdAt": now,
+            "updatedAt": now,
+        })
+
+        # save the whole list
         with open("tasks.json", "w") as f:
             json.dump(tasks, f)
         print(f"Task added successfully (ID:{new_id})")
     else:
-        # the user typed "add" without a task title
-        sys.exit(" please enter your task")
+        # no task was typed, or the task was typed without quotes
+        sys.exit('use: add "your task"')
 
 
 # ---------------------------------------------------------------------
-# DELETE: remove a task by its number
+# DELETE: remove a task by its id
 # ---------------------------------------------------------------------
 elif command == "delete":
     # load the tasks; if there is no file, there is nothing to delete
@@ -70,24 +74,23 @@ elif command == "delete":
         sys.exit("there is no tasks in the list")
 
     try:
-        
-        # the user typed "delete" without a number
-        found=False
+        found = False
         if len(sys.argv) == 2:
             sys.exit("enter the id of the task you want to delete")
-        delete_id=int(sys.argv[2])
+        delete_id = int(sys.argv[2])
+
+        # look for the task with this id and remove it
         for task in tasks:
             if delete_id == task["id"]:
                 tasks.remove(task)
-                found=True
+                found = True
                 break
-        
+
+        # all tasks were checked and none matched
         if not found:
-             sys.exit(f"there is no task to delete {sys.argv[2]}")
-
-
+            sys.exit(f"there is no task to delete {sys.argv[2]}")
     except ValueError:
-        # int() failed, so the user typed something that is not a number
+        # int() failed, so the id is not a number
         sys.exit("ERROR : enter only the task number")
 
     # save the list without the deleted task
@@ -97,96 +100,112 @@ elif command == "delete":
 
 
 # ---------------------------------------------------------------------
-# LIST: print all tasks with their numbers (x beside done tasks)
+# LIST: show all tasks, or only the tasks with one status
 # ---------------------------------------------------------------------
 elif command == "list":
     try:
         with open("tasks.json", "r") as f:
             tasks = json.load(f)
 
-            for  task in tasks : # start=1 so numbering begins at 1
-                mark = "done" 
-                x = ""
-                if task["status"] == mark : # if the task is done, put an x beside 
-                    x= "x"
-                print(task["id"], task["description"], x)
+        # check the typed words once, before the loop
+        if len(sys.argv) > 3:
+            sys.exit("too many words")
+        if len(sys.argv) > 2 and sys.argv[2] not in ["done", "in-progress", "todo"]:
+            sys.exit("too many words")
+
+        for task in tasks:
+            if len(sys.argv) == 2:
+                # only "list" was typed: show every task
+                print(task["id"], task["description"], task["status"])
+            elif sys.argv[2] == task["status"]:
+                # a status was typed: show only the tasks that match it
+                print(task["id"], task["description"], task["status"])
     except FileNotFoundError:
         # no file yet = no tasks, so print nothing
         tasks = []
 
 
 # ---------------------------------------------------------------------
-# MARK-DONE: mark a task as finished by its number
+# MARK-DONE: set the status of a task to "done" by its id
 # ---------------------------------------------------------------------
 elif command == "mark-done":
     try:
-        with open("tasks.json", "r") as f:  # load the tasks
+        with open("tasks.json", "r") as f:
             tasks = json.load(f)
 
             if len(sys.argv) == 2:
-                sys.exit("enter the task number")  # the user typed "mark-done" without a number
+                sys.exit("enter the task number")
 
             try:
-                 want_id=int(sys.argv[2])
+                want_id = int(sys.argv[2])
             except ValueError:
-                sys.exit("only integer number")  # the user typed something that is not a number
-             
-            found=False
+                # int() failed, so the id is not a number
+                sys.exit("only integer number")
+
+            # look for the task with this id and change its status
+            found = False
             for task in tasks:
                 if want_id == task["id"]:
-                        print(f"ID {task["id"]} has been marked Done")
-                        task["status"] = "done"
-                        task["updatedAt"]=now
-                        found=True
-                    
+                    print(f"ID {task["id"]} has been marked Done")
+                    task["status"] = "done"
+                    task["updatedAt"] = now
+                    found = True
+
+            # all tasks were checked and none matched
             if not found:
                 sys.exit("task not found")
 
-                
-
-        with open("tasks.json", "w") as f:  # save the whole list
+        # save the whole list
+        with open("tasks.json", "w") as f:
             json.dump(tasks, f)
-
-    except FileNotFoundError:  # if there is no file, show this message and exit
+    except FileNotFoundError:
         sys.exit("there is no tasks in the list")
 
+
+# ---------------------------------------------------------------------
+# MARK-IN-PROGRESS: set the status of a task to "in-progress" by its id
+# ---------------------------------------------------------------------
 elif command == "mark-in-progress":
     try:
-        with open("tasks.json", "r") as f:  # load the tasks
+        with open("tasks.json", "r") as f:
             tasks = json.load(f)
 
             if len(sys.argv) == 2:
-                sys.exit("enter the task number")  # the user typed "mark-done" without a number
+                sys.exit("enter the task number")
 
             try:
-                 want_id=int(sys.argv[2])
+                want_id = int(sys.argv[2])
             except ValueError:
-                sys.exit("only integer number")  # the user typed something that is not a number
-             
-            found=False
+                # int() failed, so the id is not a number
+                sys.exit("only integer number")
+
+            # look for the task with this id and change its status
+            found = False
             for task in tasks:
                 if want_id == task["id"]:
-                        print(f"ID {task["id"]} has been marked in progress")
-                        task["status"] = "in-progress"
-                        task["updatedAt"]=now
-                        found=True
-                        print("the task has been marked in progress.")
-                    
+                    print(f"ID {task["id"]} has been marked in progress")
+                    task["status"] = "in-progress"
+                    task["updatedAt"] = now
+                    found = True
+
+            # all tasks were checked and none matched
             if not found:
                 sys.exit("task not found")
 
-                
-
-        with open("tasks.json", "w") as f:  # save the whole list
+        # save the whole list
+        with open("tasks.json", "w") as f:
             json.dump(tasks, f)
-
-    except FileNotFoundError:  # if there is no file, show this message and exit
+    except FileNotFoundError:
         sys.exit("there is no tasks in the list")
 
+
+# ---------------------------------------------------------------------
+# UPDATE: change the description of a task by its id
+# ---------------------------------------------------------------------
 elif command == "update":
+    found = False
+
     # load the tasks; stop if there is no file
-    found=False
-    
     try:
         with open("tasks.json", "r") as f:
             tasks = json.load(f)
@@ -194,23 +213,25 @@ elif command == "update":
         sys.exit("file not found")
 
     try:
-        
-
         if len(sys.argv) == 2:
             sys.exit("enter the task number")
-        want_id=int(sys.argv[2])
+        want_id = int(sys.argv[2])
+
+        # look for the task with this id and ask for its new description
         for task in tasks:
             if want_id == task["id"]:
-                task["description"]=input("enter you new task name: ")
+                task["description"] = input("enter you new task name: ")
                 task["updatedAt"] = now
-                found=True
+                found = True
 
+        # all tasks were checked and none matched
         if not found:
             sys.exit(f"there is no task at {sys.argv[2]}")
-
     except ValueError:
-
+        # int() failed, so the id is not a number
         sys.exit("ERROR : enter only the task number")
+
+    # save the whole list
     with open("tasks.json", "w") as f:
         json.dump(tasks, f)
 
