@@ -8,26 +8,31 @@
 #   python tracker.py mark-done 1
 #   python tracker.py list
 #   python tracker.py list done        (or: todo, in-progress)
+
 import json  # to read and write the tasks.json file
 import sys  # to read the typed words (sys.argv) and to exit with a message
 import datetime  # to get the current time
 
 
 def load_tasks():
-    with open("tasks.json","r") as f:
-        tasks=json.load(f)
+    # read the list of tasks from tasks.json
+    with open("tasks.json", "r") as f:
+        tasks = json.load(f)
         return tasks
 
+
 def save_tasks(tasks):
-    with open("tasks.json","w") as f:
-        json.dump(tasks,f)
+    # write the whole list of tasks to tasks.json
+    with open("tasks.json", "w") as f:
+        json.dump(tasks, f)
+
 
 # the time right now, as text, because JSON cannot save a raw time
 now = datetime.datetime.now().isoformat()
 
 # stop if the user typed no command
 if len(sys.argv) == 1:
-    sys.exit("pls enter your command")
+    sys.exit("please enter a command")
 
 # sys.argv[0] = "tracker.py", sys.argv[1] = the command, sys.argv[2] = what comes after it
 command = sys.argv[1]
@@ -40,7 +45,7 @@ if command == "add":
     if len(sys.argv) == 3:
         # load the tasks; if there is no file yet, start with an empty list
         try:
-            tasks=load_tasks()
+            tasks = load_tasks()
         except FileNotFoundError:
             tasks = []
 
@@ -64,7 +69,7 @@ if command == "add":
 
         # save the whole list
         save_tasks(tasks)
-        print(f"Task added successfully (ID:{new_id})")
+        print(f"Task added successfully (ID: {new_id})")
     else:
         # no task was typed, or the task was typed without quotes
         sys.exit('use: add "your task"')
@@ -76,14 +81,14 @@ if command == "add":
 elif command == "delete":
     # load the tasks; if there is no file, there is nothing to delete
     try:
-        tasks=load_tasks()
+        tasks = load_tasks()
     except FileNotFoundError:
-        sys.exit("there is no tasks in the list")
+        sys.exit("there are no tasks yet")
 
     try:
         found = False
         if len(sys.argv) == 2:
-            sys.exit("enter the id of the task you want to delete")
+            sys.exit("enter the ID of the task you want to delete")
         delete_id = int(sys.argv[2])
 
         # look for the task with this id and remove it
@@ -95,14 +100,14 @@ elif command == "delete":
 
         # all tasks were checked and none matched
         if not found:
-            sys.exit(f"there is no task to delete {sys.argv[2]}")
+            sys.exit(f"there is no task with ID {sys.argv[2]}")
     except ValueError:
         # int() failed, so the id is not a number
-        sys.exit("ERROR : enter only the task number")
+        sys.exit("the task ID must be a number")
 
     # save the list without the deleted task
     save_tasks(tasks)
-    print("the task has been deleted.")
+    print(f"Task deleted successfully (ID: {delete_id})")
 
 
 # ---------------------------------------------------------------------
@@ -110,13 +115,13 @@ elif command == "delete":
 # ---------------------------------------------------------------------
 elif command == "list":
     try:
-        tasks=load_tasks()
+        tasks = load_tasks()
 
         # check the typed words once, before the loop
         if len(sys.argv) > 3:
-            sys.exit("uknown word")
-        if len(sys.argv) > 2 and sys.argv[2] not in ["done", "in-progress", "todo"]:
             sys.exit("too many words")
+        if len(sys.argv) > 2 and sys.argv[2] not in ["done", "in-progress", "todo"]:
+            sys.exit("unknown status: use todo, in-progress or done")
 
         for task in tasks:
             if len(sys.argv) == 2:
@@ -135,34 +140,34 @@ elif command == "list":
 # ---------------------------------------------------------------------
 elif command == "mark-done":
     try:
-        tasks=load_tasks()
+        tasks = load_tasks()
 
         if len(sys.argv) == 2:
-            sys.exit("enter the task number")
+            sys.exit("enter the task ID")
 
         try:
-                want_id = int(sys.argv[2])
+            want_id = int(sys.argv[2])
         except ValueError:
-                # int() failed, so the id is not a number
-                    sys.exit("only integer number")
+            # int() failed, so the id is not a number
+            sys.exit("the task ID must be a number")
 
-            # look for the task with this id and change its status
+        # look for the task with this id and change its status
         found = False
         for task in tasks:
-             if want_id == task["id"]:
-                print(f"ID {task["id"]} has been marked Done")
+            if want_id == task["id"]:
+                print(f"Task marked as done (ID: {task['id']})")
                 task["status"] = "done"
                 task["updatedAt"] = now
                 found = True
 
-            # all tasks were checked and none matched
+        # all tasks were checked and none matched
         if not found:
-             sys.exit("task not found")
+            sys.exit(f"there is no task with ID {sys.argv[2]}")
 
         # save the whole list
         save_tasks(tasks)
     except FileNotFoundError:
-        sys.exit("there is no tasks in the list")
+        sys.exit("there are no tasks yet")
 
 
 # ---------------------------------------------------------------------
@@ -170,34 +175,34 @@ elif command == "mark-done":
 # ---------------------------------------------------------------------
 elif command == "mark-in-progress":
     try:
-        tasks=load_tasks()
+        tasks = load_tasks()
 
         if len(sys.argv) == 2:
-            sys.exit("enter the task number")
+            sys.exit("enter the task ID")
 
         try:
             want_id = int(sys.argv[2])
         except ValueError:
             # int() failed, so the id is not a number
-            sys.exit("only integer number")
+            sys.exit("the task ID must be a number")
 
         # look for the task with this id and change its status
         found = False
         for task in tasks:
             if want_id == task["id"]:
-                print(f"ID {task["id"]} has been marked in progress")
+                print(f"Task marked as in progress (ID: {task['id']})")
                 task["status"] = "in-progress"
                 task["updatedAt"] = now
                 found = True
 
         # all tasks were checked and none matched
         if not found:
-            sys.exit("task not found")
+            sys.exit(f"there is no task with ID {sys.argv[2]}")
 
         # save the whole list
         save_tasks(tasks)
     except FileNotFoundError:
-        sys.exit("there is no tasks in the list")
+        sys.exit("there are no tasks yet")
 
 
 # ---------------------------------------------------------------------
@@ -208,31 +213,32 @@ elif command == "update":
 
     # load the tasks; stop if there is no file
     try:
-        tasks=load_tasks()
+        tasks = load_tasks()
     except FileNotFoundError:
-        sys.exit("file not found")
+        sys.exit("there are no tasks yet")
 
     try:
         if len(sys.argv) == 2:
-            sys.exit("enter the task number")
+            sys.exit("enter the task ID")
         want_id = int(sys.argv[2])
 
         # look for the task with this id and ask for its new description
         for task in tasks:
             if want_id == task["id"]:
-                task["description"] = input("enter you new task name: ")
+                task["description"] = input("enter your new task name: ")
                 task["updatedAt"] = now
                 found = True
 
         # all tasks were checked and none matched
         if not found:
-            sys.exit(f"there is no task at {sys.argv[2]}")
+            sys.exit(f"there is no task with ID {sys.argv[2]}")
     except ValueError:
         # int() failed, so the id is not a number
-        sys.exit("ERROR : enter only the task number")
+        sys.exit("the task ID must be a number")
 
     # save the whole list
     save_tasks(tasks)
+    print(f"Task updated successfully (ID: {want_id})")
 
 
 # ---------------------------------------------------------------------
