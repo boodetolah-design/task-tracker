@@ -114,7 +114,7 @@ elif command == "list":
 
         # check the typed words once, before the loop
         if len(sys.argv) > 3:
-            sys.exit("too many words")
+            sys.exit("uknown word")
         if len(sys.argv) > 2 and sys.argv[2] not in ["done", "in-progress", "todo"]:
             sys.exit("too many words")
 
